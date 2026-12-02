@@ -34,6 +34,19 @@ export function sun(T) {
   return { day, altDeg, azDeg, dir, d: clamp(d) };
 }
 
+/* ---------- moon ---------- */
+// Rises in the east after sunset and climbs up and to the right (south) through the night,
+// in view of the opening shot; fades out into the morning sky. Continuous across the loop seam.
+export function moon(T) {
+  const m = (T - SUNSET_T + 1) % 1;              // 0 at sunset
+  const altDeg = lerp(-4, 24, m / 0.42);   // up and to the right, clear of the tower
+  const azDeg = lerp(101.5, 107.5, m / 0.42);
+  const a = (altDeg * Math.PI) / 180, A = (azDeg * Math.PI) / 180;
+  const dir = [Math.sin(A) * Math.cos(a), Math.sin(a), -Math.cos(A) * Math.cos(a)];
+  const vis = smoother(altDeg / 3 + 1) * (1 - smoother((m - 0.36) / 0.06)); // gone before sunrise
+  return { dir, altDeg, azDeg, vis };
+}
+
 /* ---------- sky colours ---------- */
 const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 const SKY = [
@@ -86,19 +99,20 @@ export function blindClosure(nx, nz, b, jitter = 0) {
 /* ---------- camera path ---------- */
 // Wide framing at T=0 and T=1 is the same pose, so the loop has no seam.
 // Every segment starts and ends at zero velocity (quintic smootherstep).
-export const CAM = { rWide: 600, hWide: 70, tWide: 150, tClose: 150, rClose: 40, hClose: 150, phiClose: 270, off: -24 };
+// phiStart: the opening shot stands west of the tower looking east, into the sunrise and the night moon
+export const CAM = { rWide: 600, hWide: 70, tWide: 150, tClose: 150, rClose: 40, hClose: 150, phiClose: 270, off: -24, phiStart: 275 };
 const wave = (s) => (1 - Math.cos(2 * Math.PI * s)) / 2; // 0 -> 1 -> 0, flat at both ends
 // phi: degrees around the tower (0 = north, 90 = east); k: how far the orbit has moved
 // from the tower's axis onto the hero window's line of sight; kLook: same for the aim
 export function cameraAt(T) {
-  const c = CAM, pc = c.phiClose + c.off;
+  const c = CAM, pc = c.phiClose + c.off, ps = c.phiStart;
   let phi, r, h, target, k;
   if (T < 0.05) {
-    phi = 0; r = c.rWide; h = c.hWide; target = c.tWide; k = 0;
+    phi = ps; r = c.rWide; h = c.hWide; target = c.tWide; k = 0;
   } else if (T < 0.4) {
     // logarithmic spiral in: three quarters of a turn, east -> south -> west, following the sun
     const s = smoother(seg(T, 0.05, 0.4));
-    phi = pc * s;
+    phi = lerp(ps - 360, pc, s); // nearly a full circle: north, east, south, round to the west
     r = c.rWide * Math.pow(c.rClose / c.rWide, Math.pow(s, 1.5)); // the circle tightens late
     k = smoother(seg(T, 0.06, 0.33)); // rise ahead of the zoom, so we never look up at the window
     h = lerp(c.hWide, c.hClose, k);
@@ -112,13 +126,13 @@ export function cameraAt(T) {
   } else if (T < 0.96) {
     // spiral back out: the rest of the turn, home to the start
     const s = smoother(seg(T, 0.68, 0.96));
-    phi = pc + (360 - pc) * s;
+    phi = lerp(pc, ps, s);
     r = c.rClose * Math.pow(c.rWide / c.rClose, Math.pow(s, 0.67));
     k = 1 - smoother(seg(T, 0.68, 0.93));
     h = lerp(c.hWide, c.hClose, k);
     target = lerp(c.tWide, c.tClose, k);
   } else {
-    phi = 360; r = c.rWide; h = c.hWide; target = c.tWide; k = 0;
+    phi = ps; r = c.rWide; h = c.hWide; target = c.tWide; k = 0;
   }
   return { phi: (phi * Math.PI) / 180, r, h, target, k, kLook: k };
 }

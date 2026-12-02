@@ -1,11 +1,10 @@
 import * as THREE from 'three';
 import { FLOORS, FH, TOWER_H, HERO_FLOOR, MOD, windowLayout, shaftGeometry, crownGeometry, moduleGeometry, glassGeometry, windowMatrix } from './tower.js';
 import { buildCity } from './city.js';
-import { CAM, cameraAt, sun, blindSun, skyColors, nightness, blindClosure, clamp, lerp, smoother } from './timeline.js';
+import { CAM, cameraAt, sun, moon, blindSun, skyColors, nightness, blindClosure, clamp, lerp, smoother } from './timeline.js';
 
 const SRGB = THREE.SRGBColorSpace;
 const CLAY = new THREE.Color('#a39b8f');
-const MOON = new THREE.Vector3(-0.35, 0.62, 0.7).normalize();
 
 // GLSL twin of blindClosure() in timeline.js
 const BLIND_GLSL = /* glsl */ `
@@ -137,10 +136,11 @@ function skyMaterial() {
     uniforms: {
       uSkyTop: { value: new THREE.Color() }, uSkyMid: { value: new THREE.Color() }, uSkyHor: { value: new THREE.Color() },
       uSunDir: { value: new THREE.Vector3() }, uSunI: { value: 1 }, uNight: { value: 0 },
+      uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonVis: { value: 0 }, uSunAlt: { value: 0 },
     },
     vertexShader: /* glsl */ `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uSkyTop, uSkyMid, uSkyHor, uSunDir; uniform float uSunI, uNight;
+      uniform vec3 uSkyTop, uSkyMid, uSkyHor, uSunDir, uMoonDir; uniform float uSunI, uNight, uMoonVis, uSunAlt;
       varying vec3 vD;
       vec3 hash33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
       // one star per lucky cell of a 3D grid, placed at a random point, projected onto the sky
@@ -173,10 +173,34 @@ function skyMaterial() {
         col = mix(col, uSkyTop, smoothstep(0.18, 0.75, y));
         if (y < 0.0) col = uSkyHor;
         float s = max(dot(d, uSunDir), 0.0);
-        col += vec3(1.0, 0.85, 0.6) * (pow(s, 12.0) * 0.35 + pow(s, 900.0) * 3.0) * uSunI;
+        // the sun: a warm halo and a crisp disc, deeper orange near the horizon
+        vec3 sunTint = mix(vec3(1.0, 0.55, 0.25), vec3(1.0, 0.9, 0.75), smoothstep(0.0, 20.0, uSunAlt));
+        float sunVis = smoothstep(-1.2, 0.6, uSunAlt);
+        col += sunTint * (pow(s, 12.0) * 0.35 + pow(s, 900.0) * 1.6) * uSunI;
+        col += sunTint * 6.0 * smoothstep(0.99985, 0.99992, s) * sunVis;
+        // the moon: a lit sphere, its phase from the real sun direction, with soft grey maria
+        float mc = dot(d, uMoonDir);
+        if (uMoonVis > 0.0) {
+          float R = 0.0105;                                  // angular radius, a touch larger than life
+          vec3 off = d - uMoonDir * mc;
+          float ru = length(off) / R;
+          col += vec3(0.75, 0.82, 1.0) * pow(max(mc, 0.0), 3000.0) * 0.25 * uMoonVis; // halo
+          if (ru < 1.05 && mc > 0.0) {
+            vec3 ref = abs(uMoonDir.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+            vec3 ex = normalize(cross(ref, uMoonDir)), ey = cross(uMoonDir, ex);
+            vec2 u = vec2(dot(off, ex), dot(off, ey)) / R;
+            vec3 n = -uMoonDir * sqrt(max(1.0 - dot(u, u), 0.0)) + ex * u.x + ey * u.y;
+            vec3 L = normalize(-uMoonDir * 0.5 + ex * 0.78 + ey * 0.32); // a bright waxing gibbous
+            float lit = smoothstep(-0.08, 0.15, dot(n, L));
+            float maria = 1.0 - 0.22 * (smoothstep(0.42, 0.1, length(u - vec2(-0.25, 0.2))) + smoothstep(0.32, 0.05, length(u - vec2(0.3, 0.05))) + smoothstep(0.28, 0.05, length(u - vec2(0.05, -0.38))));
+            float edge = 1.0 - smoothstep(0.96, 1.02, ru);
+            vec3 moonCol = vec3(0.98, 0.96, 0.9) * maria * (0.06 + 1.25 * lit);
+            col = mix(col, moonCol, edge * uMoonVis);
+          }
+        }
         // a few stars at night
         float fade = smoothstep(0.06, 0.45, y) * uNight;
-        if (fade > 0.0) col += (starLayer(d, 70.0, 0.035) * 1.3 + starLayer(d, 160.0, 0.04) * 0.8) * fade;
+        if (fade > 0.0) col += (starLayer(d, 70.0, 0.028) * 1.3 + starLayer(d, 160.0, 0.032) * 0.8) * fade;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -308,12 +332,14 @@ export function createScene(canvas, { lowPower = false } = {}) {
     const [top, mid, hor] = skyColors(T);
     const sunUp = clamp(s.altDeg / 6 + 0.5) ; // fades across the horizon
     const sunI = smoother(sunUp);
-    const moonI = smoother(clamp((night - 0.5) * 2)) * 0.35;
+    const mo = moon(T);
+    const moonI = smoother(clamp((night - 0.5) * 2)) * 0.35 * (0.4 + 0.6 * mo.vis);
+    const moonLight = new THREE.Vector3(mo.dir[0], Math.max(mo.dir[1], 0.45), mo.dir[2]).normalize();
 
     dir.set(...s.dir);
     sunCol.copy(lightCols.low).lerp(lightCols.high, smoother(s.altDeg / 35));
     const useMoon = sunI < 0.02;
-    const ldir = useMoon ? MOON : dir;
+    const ldir = useMoon ? moonLight : dir;
     const lcol = useMoon ? lightCols.moon : sunCol;
     const li = useMoon ? moonI : sunI * 3.2;
 
@@ -329,6 +355,7 @@ export function createScene(canvas, { lowPower = false } = {}) {
     skyMat.uniforms.uSkyMid.value.setRGB(...mid, SRGB);
     skyMat.uniforms.uSkyHor.value.setRGB(...hor, SRGB);
     skyMat.uniforms.uSunDir.value.copy(dir); skyMat.uniforms.uSunI.value = sunI; skyMat.uniforms.uNight.value = night;
+    skyMat.uniforms.uMoonDir.value.set(...mo.dir); skyMat.uniforms.uMoonVis.value = mo.vis; skyMat.uniforms.uSunAlt.value = s.altDeg;
     scene.fog.color.setRGB(...hor, SRGB);
     scene.fog.density = lerp(0.0011, 0.0008, night);
 
