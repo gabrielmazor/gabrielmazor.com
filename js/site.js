@@ -169,6 +169,21 @@
       labelsBox.append(label);
       return { ...f, line, ring, dot, label, val: label.querySelector('b') };
     });
+    const stage = $('.sky__stage');
+    // sky colours through the day: [day, top, mid, horizon]
+    const SKY = [
+      [0.00, [16, 24, 44], [52, 62, 92], [214, 128, 78]],
+      [0.18, [34, 86, 158], [92, 144, 204], [238, 196, 150]],
+      [0.50, [31, 111, 209], [79, 155, 230], [185, 220, 247]],
+      [0.82, [36, 84, 152], [104, 136, 190], [244, 178, 118]],
+      [1.00, [18, 22, 46], [70, 56, 92], [228, 110, 58]],
+    ];
+    const skyAt = (day) => {
+      let i = 0; while (i < SKY.length - 2 && day > SKY[i + 1][0]) i++;
+      const [d0, ...c0] = SKY[i], [d1, ...c1] = SKY[i + 1];
+      const t = clamp((day - d0) / (d1 - d0)), e = t * t * (3 - 2 * t);
+      return c0.map((c, k) => `rgb(${c.map((v, j) => Math.round(v + (c1[k][j] - v) * e)).join(',')})`);
+    };
     const fmt = (n) => n.toLocaleString('en-US');
     const pad = (n) => String(n).padStart(2, '0');
     let last = -1;
@@ -178,6 +193,11 @@
       const a = Math.PI * day, sin = Math.sin(a), cos = Math.cos(a);
       sun.setAttribute('transform', `translate(${(ARC.cx - ARC.rx * cos).toFixed(1)} ${(ARC.cy - ARC.ry * sin).toFixed(1)})`);
       trail.style.strokeDashoffset = (1 - day).toFixed(4);
+
+      const [top, mid, hor] = skyAt(day);
+      stage.style.setProperty('--sky-top', top);
+      stage.style.setProperty('--sky-mid', mid);
+      stage.style.setProperty('--sky-hor', hor);
 
       // light: morning image fades out toward noon, evening image fades in after
       imgM.style.opacity = clamp(1 - day / 0.42).toFixed(3);

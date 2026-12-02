@@ -275,16 +275,26 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   border: 1px solid var(--line);
   background: var(--surface);
 }
-.sky__stage { position: relative; aspect-ratio: 1127 / 1400; overflow: hidden; background: #141820; }
-.sky__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(1.04); }
+.sky__stage {
+  position: relative; aspect-ratio: 1127 / 1400; overflow: hidden;
+  /* live sky: JS updates these with the simulated time; defaults are midday */
+  --sky-top: #1f6fd1; --sky-mid: #4f9be6; --sky-hor: #b9dcf7;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-hor) 74%);
+}
+.sky__img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: url("../assets/beyond-mask.png"); mask-image: url("../assets/beyond-mask.png");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+}
+.sky__img--noon { filter: brightness(1.06) saturate(1.05); }
 .sky__img--morning, .sky__img--evening { opacity: 0; will-change: opacity; }
 /* blend the light clay ground into the card */
 .sky__stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(to top, rgba(20, 22, 25, 0.75), transparent); pointer-events: none; }
 .sky__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.sky__arc { stroke: rgba(242, 238, 230, 0.22); stroke-width: 2; stroke-dasharray: 4 12; }
-.sky__trail { stroke: #ffcf8f; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.7; }
+.sky__arc { stroke: rgba(255, 255, 255, 0.45); stroke-width: 2; stroke-dasharray: 4 12; }
+.sky__trail { stroke: #fff1d6; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.7; }
 .sky__sun { mix-blend-mode: screen; }
-.sky__callouts line { stroke: rgba(242, 238, 230, 0.55); stroke-width: 1.6; }
+.sky__callouts line { stroke: rgba(255, 255, 255, 0.8); stroke-width: 1.8; }
 .sky__callouts circle.ring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
 .sky__callouts circle.dot { fill: var(--accent); }
 .sky__labels { position: absolute; inset: 0; pointer-events: none; }
@@ -292,6 +302,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   position: absolute; transform: translate(-50%, -100%); padding-bottom: 6px;
   font: 500 10px/1.15 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
   white-space: nowrap; text-align: center; transition: left 500ms var(--ease-out);
+  color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 10px rgba(0, 20, 50, 0.55), 0 0 2px rgba(0, 20, 50, 0.4);
 }
 .sky__label b { display: block; font-size: 18px; letter-spacing: -0.01em; color: var(--text); font-weight: 500; }
 .sky__badge {
