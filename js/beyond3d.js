@@ -4319,7 +4319,30 @@ void main() {
       }`})}function $0(){return new qe({side:Ie,depthWrite:!1,uniforms:{uSkyTop:{value:new Ut},uSkyMid:{value:new Ut},uSkyHor:{value:new Ut},uSunDir:{value:new D},uSunI:{value:1},uNight:{value:0}},vertexShader:"varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }",fragmentShader:`
       uniform vec3 uSkyTop, uSkyMid, uSkyHor, uSunDir; uniform float uSunI, uNight;
       varying vec3 vD;
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      vec3 hash33(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      // one star per lucky cell of a 3D grid, placed at a random point, projected onto the sky
+      vec3 starLayer(vec3 d, float scale, float density){
+        vec3 q = d * scale, base = floor(q), sum = vec3(0.0);
+        // look at the neighbouring cells too, so a star near a cell edge is drawn whole
+        for (int i = 0; i < 27; i++) {
+          vec3 cell = base + vec3(float(i % 3), float((i / 3) % 3), float(i / 9)) - 1.0;
+          vec3 h = hash33(cell);
+          if (h.x > density) continue;
+          vec3 h2 = hash33(cell + 17.0);
+          vec3 sp = normalize(cell + 0.2 + 0.6 * h2) * scale;
+          float dist = length(q - sp);
+          float size = mix(0.035, 0.11, pow(h.y, 3.0));           // mostly small, a few larger
+          if (dist > size * 4.0) continue;
+          float aa = max(fwidth(length(q)), 0.004) + 0.02;
+          float core = 1.0 - smoothstep(size - aa, size + aa, dist);   // round, soft-edged
+          float glow = exp(-dist * dist / (size * size * 6.0)) * 0.25;
+          float bright = mix(0.18, 1.0, pow(h.z, 4.0));            // most faint, a few bright
+          vec3 tint = mix(vec3(1.0, 0.82, 0.66), vec3(0.72, 0.82, 1.0), h2.x); // warm to blue-white
+          tint = mix(vec3(1.0), tint, 0.55 * h2.y);
+          sum += tint * (core + glow) * bright;
+        }
+        return sum;
+      }
       void main(){
         vec3 d = normalize(vD);
         float y = d.y;
@@ -4329,9 +4352,8 @@ void main() {
         float s = max(dot(d, uSunDir), 0.0);
         col += vec3(1.0, 0.85, 0.6) * (pow(s, 12.0) * 0.35 + pow(s, 900.0) * 3.0) * uSunI;
         // a few stars at night
-        vec2 g = floor(vec2(atan(d.z, d.x) * 180.0, y * 260.0));
-        float st = step(0.996, hash(g)) * smoothstep(0.08, 0.4, y) * uNight;
-        col += vec3(st * 0.7);
+        float fade = smoothstep(0.06, 0.45, y) * uNight;
+        if (fade > 0.0) col += (starLayer(d, 70.0, 0.035) * 1.3 + starLayer(d, 160.0, 0.04) * 0.8) * fade;
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
