@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FLOORS, FH, TOWER_H, HERO_FLOOR, MOD, windowLayout, shaftGeometry, crownGeometry, moduleGeometry, glassGeometry, windowMatrix } from './tower.js';
 import { buildCity } from './city.js';
-import { CAM, cameraAt, sun, skyColors, nightness, blindClosure, clamp, lerp, smoother } from './timeline.js';
+import { CAM, cameraAt, sun, blindSun, skyColors, nightness, blindClosure, clamp, lerp, smoother } from './timeline.js';
 
 const SRGB = THREE.SRGBColorSpace;
 const CLAY = new THREE.Color('#a39b8f');
@@ -9,14 +9,13 @@ const MOON = new THREE.Vector3(-0.35, 0.62, 0.7).normalize();
 
 // GLSL twin of blindClosure() in timeline.js
 const BLIND_GLSL = /* glsl */ `
-  uniform vec3 uSunDir; uniform float uSunAlt;
-  float sm5(float t){ t = clamp(t, 0.0, 1.0); return t*t*t*(t*(t*6.0-15.0)+10.0); }
+  uniform vec3 uBlindDir; uniform float uSunAlt; uniform float uGate;
   float blindClosure(vec2 n, float jitter){
-    vec2 s = normalize(uSunDir.xz + 1e-5);
+    vec2 s = normalize(uBlindDir.xz + 1e-5);
     float facing = clamp(dot(n, s), 0.0, 1.0);
     float low = 1.0 - sin(radians(clamp(uSunAlt, 0.0, 90.0)));
     float glare = facing * (0.4 + 0.6 * low);
-    return smoothstep(0.22, 0.7, glare + jitter) * sm5(uSunAlt / 16.0) * 0.94;
+    return smoothstep(0.22, 0.7, glare + jitter) * 0.94 * uGate;
   }
 `;
 
@@ -30,7 +29,7 @@ function windowMaterial() {
   return new THREE.ShaderMaterial({
     fog: true, side: THREE.DoubleSide,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunAlt: { value: 30 }, uSunCol: { value: new THREE.Color() }, uSunI: { value: 1 },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uBlindDir: { value: new THREE.Vector3(0, 1, 0) }, uSunAlt: { value: 30 }, uGate: { value: 1 }, uSunCol: { value: new THREE.Color() }, uSunI: { value: 1 },
       uSkyTop: { value: new THREE.Color() }, uSkyHor: { value: new THREE.Color() }, uGround: { value: CLAY.clone() }, uNight: { value: 0 },
       uTop: { value: MOD.top }, uSill: { value: MOD.sill },
     }]),
@@ -321,9 +320,12 @@ export function createScene(canvas, { lowPower = false } = {}) {
       u.uSkyTop.value.setRGB(...mid, SRGB); u.uSkyHor.value.setRGB(...hor, SRGB); u.uNight.value = night;
       u.uGround.value.copy(CLAY).multiplyScalar(lerp(1, 0.2, night));
     }
-    // the blind rule always follows the real sun, even when the moon lights the scene
+    // blinds follow the glare rule (same inputs as counts()); lighting follows the real sun
+    const bs = blindSun(T);
+    winMat.uniforms.uBlindDir.value.set(...bs.dir);
+    winMat.uniforms.uSunAlt.value = bs.altDeg;
+    winMat.uniforms.uGate.value = bs.gate;
     winMat.uniforms.uSunDir.value.copy(dir);
-    winMat.uniforms.uSunAlt.value = s.altDeg;
     winMat.uniforms.uSunI.value = useMoon ? 0 : sunI;
     nightU.value = night;
     podiumGlass.material.emissiveIntensity = night * 0.6;
@@ -335,13 +337,13 @@ export function createScene(canvas, { lowPower = false } = {}) {
 
   // readout: count every window with the same rule the shader uses
   function counts(T) {
-    const s = sun(T);
+    const bs = blindSun(T);
     let open = 0, partial = 0, closed = 0;
     for (const w of wins) {
-      const c = blindClosure(w.nx, w.nz, s, w.jitter);
+      const c = blindClosure(w.nx, w.nz, bs, w.jitter);
       if (c < 0.06) open++; else if (c > 0.8) closed++; else partial++;
     }
-    return { open, partial, closed, hero: blindClosure(hero.nx, hero.nz, s, hero.jitter), s };
+    return { open, partial, closed, hero: blindClosure(hero.nx, hero.nz, bs, hero.jitter) };
   }
 
   function resize(w, h) {
@@ -358,6 +360,7 @@ export function createScene(canvas, { lowPower = false } = {}) {
   return {
     setTime, counts, resize, heroScreen, hero, total: wins.length,
     render: () => renderer.render(scene, camera),
+    compile: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
     dispose: () => renderer.dispose(),
     gl: renderer,
     meshes: { modules, glass, shaft, crown, cityMesh, podium, ground, skyMesh },

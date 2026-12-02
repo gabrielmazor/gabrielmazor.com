@@ -1,7 +1,7 @@
 // Beyond Tower, live: mounts a WebGL scene over the illustration and plays a 30 s day.
 // Plays when the figure is in view, scrolling nudges it faster (up to 2x), the timeline scrubs it.
 import { createScene } from './scene.js';
-import { LOOP_SECONDS, clockText, clamp, sun as sunAt, CAM } from './timeline.js';
+import { LOOP_SECONDS, SUNRISE_T, clockText, clamp, sun as sunAt, CAM } from './timeline.js';
 
 const CHAPTERS = [
   [0.04, 'Sunrise'], [0.4, 'Window'], [0.6, 'Sunset'], [0.8, 'Night'],
@@ -25,6 +25,7 @@ function mount(figure) {
   stage.appendChild(canvas);
 
   let view;
+  performance.mark('b3d:start');
   try { view = createScene(canvas, { lowPower: Math.min(screen.width, screen.height) < 700 }); }
   catch (e) { canvas.remove(); console.warn('Beyond 3D unavailable', e); return false; }
 
@@ -52,7 +53,7 @@ function mount(figure) {
   const r = Object.fromEntries([...figure.querySelectorAll('[data-r]')].map((el) => [el.dataset.r, el]));
   const barEl = Object.fromEntries([...figure.querySelectorAll('[data-bar]')].map((el) => [el.dataset.bar, el]));
 
-  let T = frozen ?? (reduce ? 0.5 : 0);
+  let T = frozen ?? (reduce ? 0.5 : SUNRISE_T + 0.005); // first look: sunrise, wide
   let wanted = !reduce && frozen === null; // the visitor's play/pause choice
   let inView = false, dragging = false, boost = 1, scrollV = 0, lastY = window.scrollY, last = 0, dirty = true, raf = 0;
   const shown = {};
@@ -77,7 +78,10 @@ function mount(figure) {
     const hs = view.heroScreen();
     tag.style.opacity = hs.visible ? k.toFixed(3) : 0;
     if (k > 0) {
-      tag.style.transform = `translate(${(hs.x * stage.clientWidth).toFixed(1)}px, ${(hs.y * stage.clientHeight).toFixed(1)}px)`;
+      const px = hs.x * stage.clientWidth, py = hs.y * stage.clientHeight;
+      const flip = px + tag.offsetWidth + 30 > stage.clientWidth; // keep the card inside the frame
+      tag.classList.toggle('is-left', flip);
+      tag.style.transform = `translate(${(flip ? px - tag.offsetWidth - 36 : px).toFixed(1)}px, ${py.toFixed(1)}px)`;
       const pct = Math.round(c.hero * 100);
       tagVal.textContent = pct < 3 ? 'Blind open' : `Blind ${pct}% down`;
     }
@@ -88,8 +92,10 @@ function mount(figure) {
   }
 
   const playing = () => wanted && inView && !dragging && !document.hidden;
+  let ready = false; // first frame waits for the shaders, compiled in parallel
   function frame(now) {
     raf = 0;
+    if (!ready) return;
     const dt = last ? Math.min(0.25, (now - last) / 1000) : 0;
     last = now;
     if (playing()) {
@@ -136,10 +142,18 @@ function mount(figure) {
   });
   ro.observe(stage);
 
+  performance.mark('b3d:scene');
   setWanted(wanted);
   view.resize(stage.clientWidth, stage.clientHeight);
-  draw();
-  requestAnimationFrame(() => figure.classList.add('is-3d'));
+  view.setTime(T);
+  const start = () => {
+    ready = true; draw();
+    performance.mark('b3d:first-frame');
+    requestAnimationFrame(() => figure.classList.add('is-3d'));
+    kick();
+  };
+  // compile shaders without blocking scrolling, then draw in a fresh task
+  setTimeout(() => view.compile().then(() => setTimeout(start), start), 0);
 
   // test hook
   window.__beyond = { view, redraw: () => { dirty = true; kick(); }, get T() { return T; }, set T(v) { T = v; dirty = true; kick(); }, get boost() { return boost; }, CAM, sun: sunAt };

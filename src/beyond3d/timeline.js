@@ -64,15 +64,23 @@ export const nightness = (T) => {
 };
 
 /* ---------- blinds ---------- */
+// The glare rule follows the real sun until it sets, then holds its last position;
+// a time gate lowers blinds after sunrise and releases them just after sunset, so
+// the west blinds stay down through the low evening sun and roll up once it's gone.
+export function blindSun(T) {
+  const s = sun(clamp(T, SUNRISE_T, SUNSET_T));
+  const gate = smoother(seg(T, SUNRISE_T, SUNRISE_T + 0.03)) * (1 - smoother(seg(T, SUNSET_T + 0.005, SUNSET_T + 0.06)));
+  return { dir: s.dir, altDeg: Math.max(0, s.altDeg), gate };
+}
 // One rule for every window, the hero window included. Mirrored in GLSL (scene.js).
-// nx, nz: outward façade normal (horizontal, unit); jitter: small per-window offset.
+// nx, nz: outward façade normal (horizontal, unit); b: blindSun(T); jitter: small per-window offset.
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export function blindClosure(nx, nz, s, jitter = 0) {
-  const len = Math.hypot(s.dir[0], s.dir[2]) || 1;
-  const facing = clamp((nx * s.dir[0] + nz * s.dir[2]) / len);
-  const low = 1 - Math.sin((clamp(s.altDeg, 0, 90) * Math.PI) / 180);
+export function blindClosure(nx, nz, b, jitter = 0) {
+  const len = Math.hypot(b.dir[0], b.dir[2]) || 1;
+  const facing = clamp((nx * b.dir[0] + nz * b.dir[2]) / len);
+  const low = 1 - Math.sin((b.altDeg * Math.PI) / 180);
   const glare = facing * (0.4 + 0.6 * low);
-  return sstep(0.22, 0.7, glare + jitter) * smoother(s.altDeg / 16) * 0.94;
+  return sstep(0.22, 0.7, glare + jitter) * 0.94 * b.gate;
 }
 
 /* ---------- camera path ---------- */
