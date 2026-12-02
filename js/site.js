@@ -245,6 +245,19 @@
   }
   drawSky(motion ? 0.06 : 0.28);
 
+  /* ---------- Beyond Tower, live 3D: loads just before the figure scrolls in ---------- */
+  if (sky && 'IntersectionObserver' in window) {
+    const io3d = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io3d.disconnect();
+      const s = document.createElement('script');
+      s.src = 'js/beyond3d.js'; s.async = true;
+      s.onload = () => { try { if (window.Beyond3D && window.Beyond3D.mount(sky)) { const b = sky.querySelector('.sky__badge'); if (b) b.textContent = '3D model · simulated day'; } } catch (err) { /* keep the illustration */ } };
+      document.head.appendChild(s);
+    }, { rootMargin: '600px 0px' });
+    io3d.observe(sky);
+  }
+
   /* ---------- Scroll-linked work, one rAF per frame ---------- */
   const timelines = [...document.querySelectorAll('[data-timeline]')];
   let skyVisible = false;
@@ -257,7 +270,7 @@
     const vh = window.innerHeight;
     nav.classList.toggle('is-scrolled', window.scrollY > 8);
     if (!motion) return;
-    if (skyVisible) {
+    if (skyVisible && !sky.classList.contains('is-3d')) {
       const r = sky.getBoundingClientRect();
       const p = clamp((vh - r.top) / (vh + r.height));
       drawSky(clamp((p - 0.12) / 0.76));

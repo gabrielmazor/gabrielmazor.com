@@ -1,0 +1,12 @@
+{
+  "name": "gabrielmazor-web",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/beyond3d/index.js --bundle --minify --format=iife --target=es2020 --outfile=js/beyond3d.js --legal-comments=none",
+    "watch": "esbuild src/beyond3d/index.js --bundle --format=iife --target=es2020 --outfile=js/beyond3d.js --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

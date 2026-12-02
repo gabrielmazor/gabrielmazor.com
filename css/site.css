@@ -311,6 +311,48 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   font: 500 10.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
 }
 
+/* live 3D mode: the canvas fades in over the illustration, which stays as poster and fallback */
+.sky__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 900ms var(--ease-out); }
+.sky.is-3d .sky__canvas { opacity: 1; }
+.sky.is-3d .sky__svg, .sky.is-3d .sky__labels { display: none; }
+.sky__tag {
+  position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; opacity: 0;
+  display: grid; gap: 3px; margin: -64px 0 0 18px; padding: 8px 11px 9px; border-radius: 10px;
+  background: rgba(12, 13, 15, 0.62); border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font: 500 10px/1.1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.sky__tag::before { content: ""; position: absolute; left: -18px; top: 64px; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(198, 243, 109, 0.25); }
+.sky__tag b { font: 500 15px/1.1 var(--mono); color: var(--text); letter-spacing: 0; text-transform: none; }
+
+.sky__timeline { display: none; align-items: center; gap: 12px; padding: 12px 16px 10px; border-top: 1px solid var(--line); background: rgba(12, 13, 15, 0.55); }
+.sky.is-3d .sky__timeline { display: flex; }
+.sky__play {
+  flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text); cursor: pointer;
+  transition: background-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.sky__play:hover { background: rgba(255, 255, 255, 0.1); }
+.sky__play:active { transform: scale(0.94); }
+.sky__play:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sky__play svg { width: 12px; height: 12px; fill: currentColor; }
+.sky__play .i-play, .sky__timeline.is-paused .i-pause { display: none; }
+.sky__timeline.is-paused .i-play { display: inline; }
+.sky__track { position: relative; flex: 1; height: 34px; }
+.sky__range { position: absolute; inset: 0 0 auto; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; z-index: 1; }
+.sky__range:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.sky__range::-webkit-slider-runnable-track { height: 2px; background: rgba(242, 238, 230, 0.16); border-radius: 2px; }
+.sky__range::-moz-range-track { height: 2px; background: rgba(242, 238, 230, 0.16); border-radius: 2px; }
+.sky__range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--text); border: 0; box-shadow: 0 0 0 4px rgba(242, 238, 230, 0.12); transition: transform 160ms var(--ease-out); }
+.sky__range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--text); border: 0; }
+.sky__timeline.is-dragging .sky__range::-webkit-slider-thumb, .sky__range:hover::-webkit-slider-thumb { transform: scale(1.18); }
+.sky__fill { position: absolute; left: 0; top: 8px; height: 2px; width: calc(var(--t, 0) * 100%); background: var(--accent); border-radius: 2px; pointer-events: none; }
+.sky__chapters { position: absolute; inset: 20px 0 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.sky__chapters li { position: absolute; left: calc(var(--at) * 100%); top: 0; }
+.sky__chapters li::before { content: ""; position: absolute; left: 0; top: -13px; width: 1px; height: 6px; background: rgba(242, 238, 230, 0.3); }
+.sky__chapters span { display: block; font: 500 9.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.sky__chapters li + li span { transform: translateX(-50%); }
+
 .sky__readout { border-top: 1px solid var(--line); background: rgba(12, 13, 15, 0.55); }
 .sky__row { display: grid; grid-template-columns: repeat(3, 1fr); }
 .sky__row div { display: grid; gap: 4px; padding: 14px 16px; }
