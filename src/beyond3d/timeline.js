@@ -34,19 +34,6 @@ export function sun(T) {
   return { day, altDeg, azDeg, dir, d: clamp(d) };
 }
 
-/* ---------- moon ---------- */
-// Rises in the east after sunset and climbs up and to the right (south) through the night,
-// in view of the opening shot; fades out into the morning sky. Continuous across the loop seam.
-export function moon(T) {
-  const m = (T - SUNSET_T + 1) % 1;              // 0 at sunset
-  const altDeg = lerp(-4, 24, m / 0.42);   // up and to the right, clear of the tower
-  const azDeg = lerp(101.5, 107.5, m / 0.42);
-  const a = (altDeg * Math.PI) / 180, A = (azDeg * Math.PI) / 180;
-  const dir = [Math.sin(A) * Math.cos(a), Math.sin(a), -Math.cos(A) * Math.cos(a)];
-  const vis = smoother(altDeg / 3 + 1) * (1 - smoother((m - 0.36) / 0.06)); // gone before sunrise
-  return { dir, altDeg, azDeg, vis };
-}
-
 /* ---------- sky colours ---------- */
 const hex = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 const SKY = [
@@ -70,7 +57,7 @@ export function skyColors(T) {
   return c0.map((c, k) => c.map((v, j) => lerp(v, c1[k][j], e)));
 }
 
-// 0 by day, 1 at full night (window glow, moonlight). Holds through the loop seam.
+// 0 by day, 1 at full night (window glow, night light). Holds through the loop seam.
 export const nightness = (T) => {
   if (T >= SUNSET_T) return smoother(seg(T, SUNSET_T - 0.01, 0.72));
   return 1 - smoother(seg(T, 0.0, SUNRISE_T + 0.03));
@@ -99,7 +86,7 @@ export function blindClosure(nx, nz, b, jitter = 0) {
 /* ---------- camera path ---------- */
 // Wide framing at T=0 and T=1 is the same pose, so the loop has no seam.
 // Every segment starts and ends at zero velocity (quintic smootherstep).
-// phiStart: the opening shot stands west of the tower looking east, into the sunrise and the night moon
+// phiStart: the opening shot stands west of the tower looking east, into the sunrise
 export const CAM = { rWide: 600, hWide: 70, tWide: 150, tClose: 150, rClose: 40, hClose: 150, phiClose: 270, off: -24, phiStart: 275 };
 const wave = (s) => (1 - Math.cos(2 * Math.PI * s)) / 2; // 0 -> 1 -> 0, flat at both ends
 // phi: degrees around the tower (0 = north, 90 = east); k: how far the orbit has moved

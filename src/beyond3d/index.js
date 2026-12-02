@@ -4,7 +4,7 @@ import { createScene } from './scene.js';
 import { LOOP_SECONDS, SUNRISE_T, clockText, clamp, sun as sunAt, CAM } from './timeline.js';
 
 const CHAPTERS = [
-  [0.04, 'Sunrise'], [0.4, 'Window'], [0.6, 'Sunset'], [0.8, 'Night'],
+  [0.04, 'Sunrise'], [0.6, 'Sunset'],
 ];
 const fmt = (n) => n.toLocaleString('en-US');
 
