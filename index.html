@@ -3,39 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gabriel Mazor · Co-founder of Wishzz</title>
-  <meta name="description" content="Gabriel Mazor builds homes that think for themselves. Co-founder of Wishzz, former SAP.iO, M.Sc. in Machine Learning.">
+  <title>Gabriel Mazor · Product builder, co-founder of Wishzz</title>
+  <meta name="description" content="Product manager and problem solver with an engineer’s toolkit. Co-founder of Wishzz, building homes that think for themselves. Ex-HED (Israel’s tallest tower) and SAP.iO, M.Sc. in Machine Learning.">
+  <meta name="author" content="Gabriel Mazor">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://gabrielmazor.com/">
   <meta name="theme-color" content="#0C0D0F">
+  <meta name="color-scheme" content="dark">
 
-  <meta property="og:type" content="website">
+  <!-- Open Graph -->
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Gabriel Mazor">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://gabrielmazor.com/">
-  <meta property="og:title" content="Gabriel Mazor · Co-founder of Wishzz">
-  <meta property="og:description" content="I build homes that think for themselves. Systems, machine learning and go-to-market.">
+  <meta property="og:title" content="Gabriel Mazor · I build homes that think for themselves">
+  <meta property="og:description" content="Product builder and problem solver. Co-founder of Wishzz. Ex-HED, where I worked on sun-tracking blinds for Israel’s tallest tower, and SAP.iO.">
   <meta property="og:image" content="https://gabrielmazor.com/assets/og.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gabriel Mazor: I build homes that think for themselves. Product builder, problem solver, co-founder of Wishzz.">
+  <meta property="profile:first_name" content="Gabriel">
+  <meta property="profile:last_name" content="Mazor">
+
+  <!-- X / Twitter -->
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gabriel Mazor · I build homes that think for themselves">
+  <meta name="twitter:description" content="Product builder and problem solver. Co-founder of Wishzz. Ex-HED and SAP.iO, M.Sc. in Machine Learning.">
+  <meta name="twitter:image" content="https://gabrielmazor.com/assets/og.png">
+  <meta name="twitter:image:alt" content="Gabriel Mazor: I build homes that think for themselves.">
 
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/site.css">
 
+  <!-- Motion is opt-in: without JS, or with reduced motion, everything is simply visible -->
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+  </script>
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Gabriel Mazor",
-    "url": "https://gabrielmazor.com/",
-    "image": "https://gabrielmazor.com/assets/gabriel-mazor.jpg",
-    "jobTitle": "Co-founder · Systems & Engineering",
-    "worksFor": { "@type": "Organization", "name": "Wishzz", "url": "https://wishzz.com" },
-    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Reichman University" },
-    "sameAs": ["https://www.linkedin.com/in/gabrielmazor/"]
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://gabrielmazor.com/#person",
+        "name": "Gabriel Mazor",
+        "url": "https://gabrielmazor.com/",
+        "image": "https://gabrielmazor.com/assets/gabriel-mazor.jpg",
+        "description": "Product manager and problem solver with an engineer’s toolkit. Co-founder of Wishzz.",
+        "jobTitle": "Co-founder · Systems & Engineering",
+        "worksFor": { "@type": "Organization", "name": "Wishzz", "url": "https://wishzz.com" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "Reichman University" },
+          { "@type": "EducationalOrganization", "name": "Mentor College" }
+        ],
+        "hasCredential": { "@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "M.Sc. in Machine Learning & Data Science" },
+        "knowsAbout": ["Product management", "Smart home automation", "Machine learning", "Go-to-market strategy", "Building automation", "Shadow management", "UX design"],
+        "address": { "@type": "PostalAddress", "addressCountry": "IL" },
+        "sameAs": ["https://www.linkedin.com/in/gabrielmazor/"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://gabrielmazor.com/#website",
+        "url": "https://gabrielmazor.com/",
+        "name": "Gabriel Mazor",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://gabrielmazor.com/#person" }
+      }
+    ]
   }
   </script>
 </head>
@@ -44,12 +87,17 @@
 
   <header class="nav">
     <div class="wrap nav__inner">
-      <a class="nav__mark" href="#top" aria-label="Gabriel Mazor, back to top">GM</a>
+      <a class="logo" href="#top" aria-label="Gabriel Mazor, back to top">
+        <span class="logo__led" aria-hidden="true"></span>
+        <span class="logo__word" aria-hidden="true">Gabriel<em>Mazor</em></span>
+      </a>
       <nav aria-label="Sections">
         <ul class="nav__links">
           <li><a href="#now">Now</a></li>
+          <li><a href="#work">Work</a></li>
           <li><a href="#craft">Craft</a></li>
           <li><a href="#path">Path</a></li>
+          <li class="nav__indicator" aria-hidden="true"></li>
         </ul>
       </nav>
       <a class="btn btn--small" href="#contact">Let’s talk</a>
@@ -59,56 +107,57 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="top">
+      <div class="hero__glow" aria-hidden="true"></div>
       <div class="wrap hero__grid">
         <div class="hero__text">
-          <p class="eyebrow rise" style="--d:0">
-            <span class="dot" aria-hidden="true"></span>Gabriel Mazor · Co-founder, Wishzz
+          <p class="eyebrow" data-intro="0">
+            <span class="dot" aria-hidden="true"></span>Product builder · Problem solver · Co-founder, Wishzz
           </p>
-          <h1 class="hero__title rise" style="--d:1">
+          <h1 class="hero__title" data-split>
             I build homes that <em>think for&nbsp;themselves.</em>
           </h1>
-          <p class="hero__lede rise" style="--d:2">
-            I lead systems and engineering at Wishzz. Before that, at SAP.iO, I led technical product strategy for 40+ B2B startups
-            entering the enterprise market. I hold an M.Sc. in Machine Learning, and I care
-            about the moment when technology quietly starts working for people.
+          <p class="hero__lede" data-intro="3">
+            Product manager and problem solver with an engineer’s toolkit. Today I lead systems and
+            engineering at Wishzz. Before that: shadow management for Israel’s tallest tower at HED,
+            and technical product strategy for 40+ B2B startups at SAP.iO.
           </p>
-          <div class="hero__cta rise" style="--d:3">
+          <div class="hero__cta" data-intro="4">
             <a class="btn" href="#contact">Let’s talk</a>
             <a class="btn btn--ghost" href="https://wishzz.com" target="_blank" rel="noopener">
-              Visit Wishzz <span aria-hidden="true">↗</span>
+              Visit Wishzz <span class="arrow" aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
 
-        <figure class="hero__photo rise" style="--d:2">
+        <figure class="hero__photo" data-photo>
           <img src="assets/gabriel-mazor.jpg" width="900" height="886"
                alt="Portrait of Gabriel Mazor smiling, wearing a dark shirt">
         </figure>
       </div>
 
       <div class="wrap">
-        <dl class="facts rise" style="--d:4">
-          <div class="fact"><dt>40+</dt><dd>B2B startups I led technical product strategy for at SAP.iO</dd></div>
+        <dl class="facts" data-intro="5">
+          <div class="fact"><dt><span data-count="40">40</span>+</dt><dd>B2B startups I led technical product strategy for at SAP.iO</dd></div>
+          <div class="fact"><dt><span data-count="300">300</span>m+</dt><dd>Beyond Tower, Israel’s tallest: blinds that follow the sun</dd></div>
           <div class="fact"><dt>M.Sc.</dt><dd>Machine Learning &amp; Data Science, Reichman University</dd></div>
-          <div class="fact"><dt>2017</dt><dd>first company founded, at the meeting point of tech, product and design</dd></div>
         </dl>
       </div>
     </section>
 
-    <!-- NOW: WISHZZ -->
+    <!-- 01 NOW: WISHZZ -->
     <section class="section" id="now" aria-labelledby="now-title">
       <div class="wrap">
-        <p class="label"><span class="label__num">01</span>Now</p>
+        <p class="label" data-reveal><span class="label__num">01</span>Now</p>
 
-        <article class="wishzz">
+        <article class="wishzz spot" data-reveal="card">
           <div class="wishzz__head">
             <img class="wishzz__logo" src="assets/wishzz-logo.svg" width="1080" height="240" alt="Wishzz">
             <p class="wishzz__role">Co-founder · Systems &amp; Engineering</p>
           </div>
 
-          <h2 class="wishzz__title" id="now-title">A smart home that is simple to live in.</h2>
+          <h2 class="wishzz__title" id="now-title" data-split>A smart home that is simple to live in.</h2>
 
-          <div class="wishzz__body">
+          <div class="wishzz__body" data-reveal>
             <p>
               Wishzz designs, installs and supports smart homes in Israel. The home manages itself:
               lights, air conditioning and shutters follow the way you live, without anyone opening
@@ -120,20 +169,20 @@
             </p>
           </div>
 
-          <ul class="chips" aria-label="What makes it different">
+          <ul class="chips" aria-label="What makes it different" data-reveal="stagger">
             <li>Runs locally</li>
             <li>Works offline</li>
             <li>Wall keypads + phone</li>
             <li>Hebrew &amp; English</li>
           </ul>
 
-          <div class="wishzz__links">
-            <a class="btn btn--wishzz" href="https://wishzz.com" target="_blank" rel="noopener">wishzz.com <span aria-hidden="true">↗</span></a>
-            <a class="btn btn--ghost" href="https://demo.wishzz.com" target="_blank" rel="noopener">Try the live demo <span aria-hidden="true">↗</span></a>
+          <div class="wishzz__links" data-reveal>
+            <a class="btn btn--wishzz" href="https://wishzz.com" target="_blank" rel="noopener">wishzz.com <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn--ghost" href="https://demo.wishzz.com" target="_blank" rel="noopener">Try the live demo <span class="arrow" aria-hidden="true">↗</span></a>
           </div>
         </article>
 
-        <div class="origin">
+        <div class="origin" data-reveal>
           <p class="origin__kicker">How it started</p>
           <p class="origin__text">
             Wishzz began in my own apartment. <strong>Autonomous Home</strong> was my lab: sensors in
@@ -145,17 +194,114 @@
       </div>
     </section>
 
-    <!-- CRAFT -->
+    <!-- 02 WORK: BEYOND TOWER -->
+    <section class="section section--work" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <p class="label" data-reveal><span class="label__num">02</span>Selected work</p>
+
+        <div class="beyond">
+          <div class="beyond__text">
+            <p class="beyond__kicker" data-reveal>HED · Solution Engineer, Commercial</p>
+            <h2 class="section__title" id="work-title" data-split>A façade that <em>follows the sun.</em></h2>
+            <div class="beyond__body" data-reveal>
+              <p>
+                At HED, a premium Crestron integrator for private and commercial projects, my biggest
+                project was <strong>Beyond Tower</strong> in Givatayim, Israel’s tallest building.
+              </p>
+              <p>
+                We built a full shadow-management solution: the system tracks the sun’s position through
+                the day and drives the blinds automatically, keeping solar heat out to lighten the HVAC
+                load and glare off the desks of the people working inside.
+              </p>
+            </div>
+            <ul class="chips chips--plain" aria-label="Project scope" data-reveal="stagger">
+              <li>Sun tracking</li>
+              <li>Automated blinds</li>
+              <li>HVAC optimisation</li>
+              <li>Crestron</li>
+            </ul>
+            <p class="beyond__line" data-reveal>Same idea as Wishzz, three hundred metres up.</p>
+          </div>
+
+          <figure class="sky" data-reveal="card" aria-label="Animation: the sun crosses the sky as you scroll, and the tower’s blinds close on the side the sun is hitting">
+            <svg class="sky__svg" viewBox="0 0 600 460" role="img" aria-hidden="true">
+              <defs>
+                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#ffd59a" stop-opacity=".55"/>
+                  <stop offset=".4" stop-color="#ffb066" stop-opacity=".16"/>
+                  <stop offset="1" stop-color="#ffb066" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="towerL" x1="0" x2="1"><stop offset="0" stop-color="#22262c"/><stop offset="1" stop-color="#1a1d22"/></linearGradient>
+                <linearGradient id="towerR" x1="0" x2="1"><stop offset="0" stop-color="#2a2f36"/><stop offset="1" stop-color="#23272d"/></linearGradient>
+              </defs>
+              <path class="sky__arc" d="M40 400 A 260 300 0 0 1 560 400" fill="none"/>
+              <g class="sky__sun">
+                <circle r="90" fill="url(#sunGlow)"/>
+                <circle r="13" fill="#ffd59a"/>
+              </g>
+              <line class="sky__ray" x1="0" y1="0" x2="0" y2="0"/>
+              <g class="sky__tower">
+                <polygon points="268,400 300,400 300,48 280,62" fill="url(#towerL)"/>
+                <polygon points="300,400 332,400 320,62 300,48" fill="url(#towerR)"/>
+                <g class="sky__blinds sky__blinds--e"></g>
+                <g class="sky__blinds sky__blinds--w"></g>
+              </g>
+              <line x1="20" y1="400" x2="580" y2="400" class="sky__ground"/>
+              <text x="40" y="428" class="sky__axis">E</text>
+              <text x="552" y="428" class="sky__axis">W</text>
+            </svg>
+            <figcaption class="sky__readout" aria-hidden="true">
+              <div><span>Time</span><b data-r="time">12:00</b></div>
+              <div><span>Azimuth</span><b data-r="az">180°</b></div>
+              <div><span>Elevation</span><b data-r="el">62°</b></div>
+              <div><span>Blinds</span><b data-r="bl">20%</b></div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 CRAFT -->
     <section class="section" id="craft" aria-labelledby="craft-title">
       <div class="wrap">
-        <p class="label"><span class="label__num">02</span>Craft</p>
-        <h2 class="section__title" id="craft-title">Three disciplines, <em>one thread.</em></h2>
-        <p class="section__lede">
-          I sit where engineering, business and design meet, and I translate between them.
+        <p class="label" data-reveal><span class="label__num">03</span>Craft</p>
+        <h2 class="section__title section__title--wide" id="craft-title" data-split>A product manager with an <em>engineer’s hands.</em></h2>
+        <p class="section__lede" data-reveal>
+          Give me a messy, expensive, “that’s just how it is” problem. I’ll find what’s really
+          behind it, design the simplest thing that fixes it, and stay until it ships and works.
         </p>
 
-        <div class="cards">
-          <article class="card">
+        <h3 class="subhead" data-reveal>How I solve problems</h3>
+        <ol class="steps" data-reveal="stagger">
+          <li class="step">
+            <span class="step__num">01</span>
+            <h4>Find the real problem</h4>
+            <p>Talk to the people, read the data, keep asking why.</p>
+            <p class="step__proof"><span>Proof</span>The scouting framework I built at SAP.iO to judge startup–market fit</p>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <h4>Make it simple</h4>
+            <p>Turn a complex system into one outcome people actually feel.</p>
+            <p class="step__proof"><span>Proof</span>Wishzz: a home that manages itself, no app to open</p>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <h4>Build it right</h4>
+            <p>Architecture, data and UX designed together, not thrown over a wall.</p>
+            <p class="step__proof"><span>Proof</span>Beyond Tower: sun position to blinds to HVAC, as one system</p>
+          </li>
+          <li class="step">
+            <span class="step__num">04</span>
+            <h4>Ship, then learn</h4>
+            <p>Pilots, feedback loops and iteration until it works in the real world.</p>
+            <p class="step__proof"><span>Proof</span>Enterprise pilots between startups and SAP stakeholders</p>
+          </li>
+        </ol>
+
+        <h3 class="subhead" data-reveal>The toolkit</h3>
+        <div class="cards cards--tight" data-reveal="stagger">
+          <article class="card spot">
             <p class="card__num">Engineering &amp; ML</p>
             <h3>From model to system.</h3>
             <p>M.Sc. in Machine Learning &amp; Data Science: deep learning, computer vision and NLP, built into working pipelines.</p>
@@ -165,7 +311,7 @@
             </ul>
           </article>
 
-          <article class="card">
+          <article class="card spot">
             <p class="card__num">Product &amp; go-to-market</p>
             <h3>From lab to market.</h3>
             <p>At SAP.iO (2021–2025) I worked on turning promising AI and SaaS startups into enterprise partners: strategy, technical validation and pilots.</p>
@@ -175,7 +321,7 @@
             </ul>
           </article>
 
-          <article class="card">
+          <article class="card spot">
             <p class="card__num">Design &amp; UX</p>
             <h3>From complex to obvious.</h3>
             <p>Trained in interactive design and UX/UI, and I still sketch before I build.</p>
@@ -188,27 +334,31 @@
       </div>
     </section>
 
-    <!-- PATH -->
+    <!-- 04 PATH -->
     <section class="section" id="path" aria-labelledby="path-title">
       <div class="wrap path">
         <div class="path__intro">
-          <p class="label"><span class="label__num">03</span>Path</p>
-          <h2 class="section__title" id="path-title">The road <em>so far.</em></h2>
-          <a class="link" href="https://www.linkedin.com/in/gabrielmazor/" target="_blank" rel="noopener">Full profile on LinkedIn <span aria-hidden="true">↗</span></a>
+          <p class="label" data-reveal><span class="label__num">04</span>Path</p>
+          <h2 class="section__title" id="path-title" data-split>The road <em>so far.</em></h2>
+          <a class="link" data-reveal href="https://www.linkedin.com/in/gabrielmazor/" target="_blank" rel="noopener">Full profile on LinkedIn <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
 
         <div class="path__lists">
-          <h3 class="path__group">Work</h3>
-          <ol class="timeline">
-            <li>
+          <h3 class="path__group" data-reveal>Work</h3>
+          <ol class="timeline" data-timeline>
+            <li data-reveal>
               <span class="timeline__year">2026 –</span>
               <div><p class="timeline__role">Co-founder · Systems &amp; Engineering</p><p class="timeline__org">Wishzz</p></div>
             </li>
-            <li>
+            <li data-reveal>
               <span class="timeline__year">2026</span>
-              <div><p class="timeline__role">Solution Engineer</p><p class="timeline__org">HED</p></div>
+              <div>
+                <p class="timeline__role">Solution Engineer, Commercial</p>
+                <p class="timeline__org">HED</p>
+                <p class="timeline__note">Premium Crestron integrator. Shadow management for Beyond Tower, Israel’s tallest building.</p>
+              </div>
             </li>
-            <li>
+            <li data-reveal>
               <span class="timeline__year">2021 – 2025</span>
               <div>
                 <p class="timeline__role">Value Creation Manager</p>
@@ -216,7 +366,7 @@
                 <p class="timeline__note">Startup scouting, technical validation and enterprise pilots for 40+ B2B startups.</p>
               </div>
             </li>
-            <li>
+            <li data-reveal>
               <span class="timeline__year">2020 – 2021</span>
               <div>
                 <p class="timeline__role">Digital Transformation Manager</p>
@@ -224,7 +374,7 @@
                 <p class="timeline__note">Rolled out CRM and ERP, standardised data flow, supported 15% annual growth.</p>
               </div>
             </li>
-            <li>
+            <li data-reveal>
               <span class="timeline__year">2017 – 2021</span>
               <div>
                 <p class="timeline__role">Founder &amp; Web Developer</p>
@@ -234,42 +384,42 @@
             </li>
           </ol>
 
-          <h3 class="path__group">Education</h3>
-          <ol class="timeline">
-            <li>
+          <h3 class="path__group" data-reveal>Education</h3>
+          <ol class="timeline" data-timeline>
+            <li data-reveal>
               <span class="timeline__year">2023 – 2026</span>
               <div><p class="timeline__role">M.Sc. Machine Learning &amp; Data Science</p><p class="timeline__org">Reichman University</p></div>
             </li>
-            <li>
+            <li data-reveal>
               <span class="timeline__year">2020 – 2023</span>
               <div><p class="timeline__role">B.A. Business Administration &amp; Digital Innovation, cum laude</p><p class="timeline__org">Reichman University</p></div>
             </li>
-            <li>
+            <li data-reveal>
               <span class="timeline__year">2017 – 2019</span>
               <div><p class="timeline__role">Interactive Design &amp; UX/UI</p><p class="timeline__org">Mentor College</p></div>
             </li>
           </ol>
 
-          <h3 class="path__group">Coverage of SAP.iO programs</h3>
-          <ul class="press">
-            <li><a href="https://www.forbes.com/sites/sap/2023/12/04/genai-powered-recruiters-boost-qualified-candidate-pools-by-55/" target="_blank" rel="noopener"><span>Forbes</span>GenAI-powered recruiters boost qualified candidate pools by 55% <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://www.sap.com/documents/2023/11/0a4ed4f7-987e-0010-bca6-c68f7e60039b.html" target="_blank" rel="noopener"><span>SAP</span>Empowering deskless workforces and shaping the future of people management <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://www.startuphub.ai/ai-news/startup-news/2022/sap-io-launches-resilient-supply-chain-startup-program-to-drive-startup-innovation-in-collaboration-with-accenture/" target="_blank" rel="noopener"><span>StartupHub</span>SAP.iO launches resilient supply chain startup program <span aria-hidden="true">↗</span></a></li>
+          <h3 class="path__group" data-reveal>Coverage of SAP.iO programs</h3>
+          <ul class="press" data-reveal="stagger">
+            <li><a href="https://www.forbes.com/sites/sap/2023/12/04/genai-powered-recruiters-boost-qualified-candidate-pools-by-55/" target="_blank" rel="noopener"><span>Forbes</span>GenAI-powered recruiters boost qualified candidate pools by 55% <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://www.sap.com/documents/2023/11/0a4ed4f7-987e-0010-bca6-c68f7e60039b.html" target="_blank" rel="noopener"><span>SAP</span>Empowering deskless workforces and shaping the future of people management <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://www.startuphub.ai/ai-news/startup-news/2022/sap-io-launches-resilient-supply-chain-startup-program-to-drive-startup-innovation-in-collaboration-with-accenture/" target="_blank" rel="noopener"><span>StartupHub</span>SAP.iO launches resilient supply chain startup program <span class="arrow" aria-hidden="true">↗</span></a></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- CONTACT -->
+    <!-- 05 CONTACT -->
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
-        <p class="label"><span class="label__num">04</span>Contact</p>
-        <h2 class="contact__title" id="contact-title">Let’s build <em>something that works.</em></h2>
-        <p class="section__lede">Smart homes, AI products, partnerships, or just a good conversation.</p>
-        <div class="contact__actions">
+        <p class="label" data-reveal><span class="label__num">05</span>Contact</p>
+        <h2 class="contact__title" id="contact-title" data-split>Got a hard problem? <em>Let’s solve it.</em></h2>
+        <p class="section__lede" data-reveal>Product roles, smart homes, AI products, partnerships, or just a good conversation.</p>
+        <div class="contact__actions" data-reveal>
           <a class="contact__email" href="mailto:gabimazor@gmail.com?subject=Hi%20Gabriel">gabimazor@gmail.com</a>
           <button class="btn btn--ghost btn--small" type="button" data-copy="gabimazor@gmail.com">Copy email</button>
-          <a class="btn btn--ghost btn--small" href="https://www.linkedin.com/in/gabrielmazor/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost btn--small" href="https://www.linkedin.com/in/gabrielmazor/" target="_blank" rel="noopener">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a>
         </div>
         <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
       </div>
@@ -277,9 +427,12 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap footer__inner">
-      <p>© <span id="year">2026</span> Gabriel Mazor</p>
-      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    <div class="wrap">
+      <p class="footer__logo" aria-hidden="true" data-letters>Gabriel<em>Mazor</em></p>
+      <div class="footer__inner">
+        <p>© <span id="year">2026</span> Gabriel Mazor</p>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
   </footer>
 
