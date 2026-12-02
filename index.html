@@ -220,41 +220,53 @@
               <li>HVAC optimisation</li>
               <li>Crestron</li>
             </ul>
+            <dl class="beyond__stats" data-reveal="stagger">
+              <div><dt>8,003</dt><dd>windows, each one controlled independently</dd></div>
+              <div><dt>1M+</dt><dd>blind positions in a single day</dd></div>
+            </dl>
             <p class="beyond__line" data-reveal>Same idea as Wishzz, three hundred metres up.</p>
           </div>
 
-          <figure class="sky" data-reveal="card" aria-label="Animation: the sun crosses the sky as you scroll, and the tower’s blinds close on the side the sun is hitting">
-            <svg class="sky__svg" viewBox="0 0 600 460" role="img" aria-hidden="true">
-              <defs>
-                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0" stop-color="#ffd59a" stop-opacity=".55"/>
-                  <stop offset=".4" stop-color="#ffb066" stop-opacity=".16"/>
-                  <stop offset="1" stop-color="#ffb066" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="towerL" x1="0" x2="1"><stop offset="0" stop-color="#22262c"/><stop offset="1" stop-color="#1a1d22"/></linearGradient>
-                <linearGradient id="towerR" x1="0" x2="1"><stop offset="0" stop-color="#2a2f36"/><stop offset="1" stop-color="#23272d"/></linearGradient>
-              </defs>
-              <path class="sky__arc" d="M40 400 A 260 300 0 0 1 560 400" fill="none"/>
-              <g class="sky__sun">
-                <circle r="90" fill="url(#sunGlow)"/>
-                <circle r="13" fill="#ffd59a"/>
-              </g>
-              <line class="sky__ray" x1="0" y1="0" x2="0" y2="0"/>
-              <g class="sky__tower">
-                <polygon points="268,400 300,400 300,48 280,62" fill="url(#towerL)"/>
-                <polygon points="300,400 332,400 320,62 300,48" fill="url(#towerR)"/>
-                <g class="sky__blinds sky__blinds--e"></g>
-                <g class="sky__blinds sky__blinds--w"></g>
-              </g>
-              <line x1="20" y1="400" x2="580" y2="400" class="sky__ground"/>
-              <text x="40" y="428" class="sky__axis">E</text>
-              <text x="552" y="428" class="sky__axis">W</text>
-            </svg>
-            <figcaption class="sky__readout" aria-hidden="true">
-              <div><span>Time</span><b data-r="time">12:00</b></div>
-              <div><span>Azimuth</span><b data-r="az">180°</b></div>
-              <div><span>Elevation</span><b data-r="el">62°</b></div>
-              <div><span>Blinds</span><b data-r="bl">20%</b></div>
+          <figure class="sky" data-reveal="card">
+            <div class="sky__stage">
+              <img class="sky__img sky__img--noon" src="assets/beyond-noon.jpg" width="1127" height="1400" loading="lazy" decoding="async"
+                   alt="Illustration of Beyond Tower in Givatayim as an architectural model: a slender rounded glass skyscraper rising above low city blocks">
+              <img class="sky__img sky__img--morning" src="assets/beyond-morning.jpg" width="1127" height="1400" loading="lazy" decoding="async" alt="">
+              <img class="sky__img sky__img--evening" src="assets/beyond-evening.jpg" width="1127" height="1400" loading="lazy" decoding="async" alt="">
+              <svg class="sky__svg" viewBox="0 0 1127 1400" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stop-color="#ffe2b0" stop-opacity=".7"/>
+                    <stop offset=".25" stop-color="#ffb066" stop-opacity=".22"/>
+                    <stop offset="1" stop-color="#ffb066" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <path class="sky__arc" d="M -77 1150 A 640 1050 0 0 1 1203 1150" fill="none"/>
+                <path class="sky__trail" d="M -77 1150 A 640 1050 0 0 1 1203 1150" fill="none" pathLength="1"/>
+                <g class="sky__sun">
+                  <circle r="190" fill="url(#sunGlow)"/>
+                  <circle r="20" fill="#ffe2b0"/>
+                </g>
+                <g class="sky__callouts"></g>
+              </svg>
+              <div class="sky__labels" aria-hidden="true"></div>
+              <p class="sky__badge">Illustration · simulated day</p>
+            </div>
+            <figcaption class="sky__readout">
+              <span class="sr-only">As you scroll, a simulated day passes over Beyond Tower and the readout shows how many of its 8,003 blinds are open, partly closed or closed.</span>
+              <div class="sky__row" aria-hidden="true">
+                <div><span>Time</span><b data-r="time">12:00</b></div>
+                <div><span>Altitude</span><b data-r="alt">50°</b></div>
+                <div><span>Azimuth</span><b data-r="az">180°</b></div>
+              </div>
+              <div class="sky__blinds" aria-hidden="true">
+                <div class="sky__bar"><i data-bar="open"></i><i data-bar="partial"></i><i data-bar="closed"></i></div>
+                <div class="sky__counts">
+                  <p><b data-r="open">7,000</b> open</p>
+                  <p class="is-partial"><b data-r="partial">1,000</b> partial</p>
+                  <p class="is-closed"><b data-r="closed">0</b> closed</p>
+                </div>
+              </div>
             </figcaption>
           </figure>
         </div>

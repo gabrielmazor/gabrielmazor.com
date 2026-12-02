@@ -273,27 +273,55 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
   position: relative; overflow: hidden;
   border-radius: calc(var(--radius) + 8px);
   border: 1px solid var(--line);
-  background: linear-gradient(to bottom, var(--sky-top, #10141c), var(--sky-bot, #17161a));
+  background: var(--surface);
 }
-.sky__svg { display: block; width: 100%; height: auto; }
-.sky__arc { stroke: rgba(242, 238, 230, 0.12); stroke-width: 1; stroke-dasharray: 3 6; }
-.sky__ray { stroke: #ffd59a; stroke-width: 1.2; stroke-dasharray: 2 5; opacity: 0; }
-.sky__ground { stroke: rgba(242, 238, 230, 0.18); stroke-width: 1; }
-.sky__axis { fill: var(--dim); font: 500 12px var(--mono); letter-spacing: 0.08em; }
-.sky__blinds rect { fill: #c6f36d; }
-.sky__readout {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--line); background: rgba(12, 13, 15, 0.55);
+.sky__stage { position: relative; aspect-ratio: 1127 / 1400; overflow: hidden; background: #141820; }
+.sky__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.9) contrast(1.04); }
+.sky__img--morning, .sky__img--evening { opacity: 0; will-change: opacity; }
+/* blend the light clay ground into the card */
+.sky__stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; background: linear-gradient(to top, rgba(20, 22, 25, 0.75), transparent); pointer-events: none; }
+.sky__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sky__arc { stroke: rgba(242, 238, 230, 0.22); stroke-width: 2; stroke-dasharray: 4 12; }
+.sky__trail { stroke: #ffcf8f; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.7; }
+.sky__sun { mix-blend-mode: screen; }
+.sky__callouts line { stroke: rgba(242, 238, 230, 0.55); stroke-width: 1.6; }
+.sky__callouts circle.ring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.sky__callouts circle.dot { fill: var(--accent); }
+.sky__labels { position: absolute; inset: 0; pointer-events: none; }
+.sky__label {
+  position: absolute; transform: translate(-50%, -100%); padding-bottom: 6px;
+  font: 500 10px/1.15 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  white-space: nowrap; text-align: center; transition: left 500ms var(--ease-out);
 }
-.sky__readout div { display: grid; gap: 4px; padding: 14px 16px; }
-.sky__readout div + div { border-left: 1px solid var(--line); }
-.sky__readout span { color: var(--dim); font-size: 10.5px; }
-.sky__readout b { font: 500 16px/1.1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) {
-  .sky__readout { grid-template-columns: repeat(2, 1fr); }
-  .sky__readout div:nth-child(3) { border-left: 0; }
-  .sky__readout div:nth-child(n+3) { border-top: 1px solid var(--line); }
+.sky__label b { display: block; font-size: 18px; letter-spacing: -0.01em; color: var(--text); font-weight: 500; }
+.sky__badge {
+  position: absolute; right: 14px; bottom: 14px; z-index: 1; padding: 6px 10px; border-radius: 999px;
+  background: rgba(12, 13, 15, 0.6); border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  font: 500 10.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
 }
+
+.sky__readout { border-top: 1px solid var(--line); background: rgba(12, 13, 15, 0.55); }
+.sky__row { display: grid; grid-template-columns: repeat(3, 1fr); }
+.sky__row div { display: grid; gap: 4px; padding: 14px 16px; }
+.sky__row div + div { border-left: 1px solid var(--line); }
+.sky__row span, .sky__counts p { font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.sky__row b { font: 500 18px/1.1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.sky__blinds { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.sky__bar { display: flex; height: 4px; gap: 3px; border-radius: 4px; overflow: hidden; }
+.sky__bar i { display: block; height: 100%; flex: 0 0 auto; transition: width 160ms linear; }
+.sky__bar [data-bar="open"] { background: var(--text); width: 85%; }
+.sky__bar [data-bar="partial"] { background: #ffb066; width: 15%; }
+.sky__bar [data-bar="closed"] { background: rgba(242, 238, 230, 0.25); width: 0%; }
+.sky__counts { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.sky__counts b { margin-right: 6px; font: 500 16px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.sky__counts .is-partial b { color: #ffb066; }
+.sky__counts .is-closed { text-align: right; }
+
+.beyond__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 32px; border-top: 1px solid var(--line); }
+.beyond__stats div { padding: 18px 18px 0 0; }
+.beyond__stats div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.beyond__stats dt { font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.beyond__stats dd { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.4; }
 
 /* ---------- Craft ---------- */
 .cards { display: grid; gap: 16px; margin-top: clamp(40px, 6vw, 64px); }

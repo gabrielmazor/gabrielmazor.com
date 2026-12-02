@@ -143,68 +143,87 @@
     document.querySelectorAll('main section[id]').forEach((s) => sectionIO.observe(s));
   }
 
-  /* ---------- Beyond Tower: sun + blinds ---------- */
+  /* ---------- Beyond Tower: a simulated day over the illustration ---------- */
   const sky = document.querySelector('.sky');
   const svgNS = 'http://www.w3.org/2000/svg';
-  const sun = sky && sky.querySelector('.sky__sun');
-  const ray = sky && sky.querySelector('.sky__ray');
-  const readout = sky ? Object.fromEntries([...sky.querySelectorAll('[data-r]')].map((el) => [el.dataset.r, el])) : {};
-  const blindsE = [];
-  const blindsW = [];
-  const ROWS = 24, TOP = 70, BOTTOM = 396;
-  const rowH = (BOTTOM - TOP) / ROWS;
+  const TOTAL = 8003;
+  // geometry in the image's own 1127 x 1400 space
+  const ARC = { cx: 563, cy: 1150, rx: 640, ry: 1050 };
+  const TOWER_X = 565, TOWER_HALF = 70;
+  const FLOORS = [{ n: 62, y: 250 }, { n: 38, y: 470 }, { n: 14, y: 680 }];
+  let drawSky = () => {};
   if (sky) {
-    const gE = sky.querySelector('.sky__blinds--e');
-    const gW = sky.querySelector('.sky__blinds--w');
-    for (let r = 0; r < ROWS; r++) {
-      const y = TOP + r * rowH;
-      const k = (400 - y) / 338;
-      const xl = 268 + k * 12 + 2;
-      const xr = 332 - k * 12 - 2;
-      const e = document.createElementNS(svgNS, 'rect');
-      e.setAttribute('x', xl.toFixed(1)); e.setAttribute('y', y.toFixed(1));
-      e.setAttribute('width', (298 - xl).toFixed(1)); e.setAttribute('opacity', '.55');
-      const w = document.createElementNS(svgNS, 'rect');
-      w.setAttribute('x', '302'); w.setAttribute('y', y.toFixed(1));
-      w.setAttribute('width', (xr - 302).toFixed(1)); w.setAttribute('opacity', '.8');
-      gE.append(e); gW.append(w);
-      blindsE.push(e); blindsW.push(w);
-    }
+    const $ = (q) => sky.querySelector(q);
+    const sun = $('.sky__sun'), trail = $('.sky__trail');
+    const imgM = $('.sky__img--morning'), imgE = $('.sky__img--evening');
+    const r = Object.fromEntries([...sky.querySelectorAll('[data-r]')].map((el) => [el.dataset.r, el]));
+    const bar = Object.fromEntries([...sky.querySelectorAll('[data-bar]')].map((el) => [el.dataset.bar, el]));
+    const gCall = $('.sky__callouts'), labelsBox = $('.sky__labels');
+    const call = FLOORS.map((f) => {
+      const line = document.createElementNS(svgNS, 'line');
+      const ring = document.createElementNS(svgNS, 'circle'); ring.setAttribute('r', 11); ring.setAttribute('class', 'ring');
+      const dot = document.createElementNS(svgNS, 'circle'); dot.setAttribute('r', 4); dot.setAttribute('class', 'dot');
+      gCall.append(line, ring, dot);
+      const label = document.createElement('div'); label.className = 'sky__label';
+      label.innerHTML = `Floor ${f.n}<b>0%</b>`;
+      labelsBox.append(label);
+      return { ...f, line, ring, dot, label, val: label.querySelector('b') };
+    });
+    const fmt = (n) => n.toLocaleString('en-US');
+    const pad = (n) => String(n).padStart(2, '0');
+    let last = -1;
+    drawSky = (day) => {
+      if (Math.abs(day - last) < 0.0015) return;
+      last = day;
+      const a = Math.PI * day, sin = Math.sin(a), cos = Math.cos(a);
+      sun.setAttribute('transform', `translate(${(ARC.cx - ARC.rx * cos).toFixed(1)} ${(ARC.cy - ARC.ry * sin).toFixed(1)})`);
+      trail.style.strokeDashoffset = (1 - day).toFixed(4);
+
+      // light: morning image fades out toward noon, evening image fades in after
+      imgM.style.opacity = clamp(1 - day / 0.42).toFixed(3);
+      imgE.style.opacity = clamp((day - 0.58) / 0.38).toFixed(3);
+
+      // blinds model: low sun on a facing façade closes more blinds
+      const exposure = Math.abs(cos), low = 1 - sin;
+      const closed = Math.round(TOTAL * clamp(exposure * low * 0.42));
+      const partial = Math.min(TOTAL - closed, Math.round(TOTAL * clamp(0.1 + 0.5 * exposure)));
+      const open = TOTAL - closed - partial;
+      r.open.textContent = fmt(open); r.partial.textContent = fmt(partial); r.closed.textContent = fmt(closed);
+      bar.open.style.width = (open / TOTAL * 100).toFixed(2) + '%';
+      bar.partial.style.width = (partial / TOTAL * 100).toFixed(2) + '%';
+      bar.closed.style.width = (closed / TOTAL * 100).toFixed(2) + '%';
+
+      // day of the presentation: sunrise 06:42, sunset 18:14
+      const mins = 6 * 60 + 42 + Math.round(day * (11 * 60 + 32));
+      r.time.textContent = `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
+      r.alt.textContent = (sin * 50).toFixed(1) + '°';
+      r.az.textContent = Math.round(100 + day * 160) + '°';
+
+      // floor callouts sit on the sunlit side of the tower
+      const side = day < 0.5 ? -1 : 1;
+      const rect = sky.querySelector('.sky__stage').getBoundingClientRect();
+      const k = rect.width / 1127;
+      const narrow = rect.width < 480;
+      call.forEach((c, i) => {
+        const hide = narrow && i === 0;
+        [c.line, c.ring, c.dot, c.label].forEach((el) => { el.style.display = hide ? 'none' : ''; });
+        const x0 = TOWER_X + side * TOWER_HALF * 0.55;
+        const x1 = TOWER_X + side * (TOWER_HALF + 150 + i * 10);
+        const yl = c.y - 34;
+        c.ring.setAttribute('cx', x0); c.ring.setAttribute('cy', c.y);
+        c.dot.setAttribute('cx', x0); c.dot.setAttribute('cy', c.y);
+        c.line.setAttribute('x1', x0); c.line.setAttribute('y1', c.y);
+        c.line.setAttribute('x2', x1); c.line.setAttribute('y2', yl);
+        const height = 1 - c.y / 1400; // upper floors see more sky
+        const v = Math.round(clamp(0.08 + exposure * (0.45 + 0.35 * low) + (height - 0.5) * 0.5 * exposure) * 100);
+        c.val.textContent = v + '%';
+        c.label.style.left = (x1 * k) + 'px';
+        c.label.style.top = (yl * k) + 'px';
+      });
+    };
+    window.addEventListener('resize', () => { const d = last; last = -1; drawSky(d); });
   }
-  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-  let lastDay = -1;
-  function drawSky(day) {
-    if (!sky || Math.abs(day - lastDay) < 0.001) return;
-    lastDay = day;
-    const a = Math.PI * day;
-    const sin = Math.sin(a), cos = Math.cos(a);
-    const sx = 300 - 260 * cos, sy = 400 - 300 * sin;
-    sun.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
-
-    const east = Math.max(0, cos), west = Math.max(0, -cos), low = 1 - sin;
-    const cE = clamp(0.1 + east * (0.5 + 0.4 * low));
-    const cW = clamp(0.1 + west * (0.5 + 0.4 * low));
-    const hE = (rowH * 0.82 * cE).toFixed(1), hW = (rowH * 0.82 * cW).toFixed(1);
-    blindsE.forEach((b) => b.setAttribute('height', hE));
-    blindsW.forEach((b) => b.setAttribute('height', hW));
-
-    const tx = day < 0.5 ? 286 : 314;
-    const ty = clamp(sy + 90, 120, 370);
-    ray.setAttribute('x1', sx.toFixed(1)); ray.setAttribute('y1', sy.toFixed(1));
-    ray.setAttribute('x2', tx); ray.setAttribute('y2', ty.toFixed(1));
-    ray.style.opacity = (Math.max(east, west) * 0.7).toFixed(2);
-
-    sky.style.setProperty('--sky-top', rgb(mix([14, 17, 25], [18, 30, 44], sin)));
-    sky.style.setProperty('--sky-bot', rgb(mix([46, 28, 22], [22, 26, 32], sin)));
-
-    const mins = 6 * 60 + Math.round(day * 13 * 60);
-    readout.time.textContent = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-    readout.az.textContent = Math.round(90 + day * 180) + '°';
-    readout.el.textContent = Math.round(sin * 72) + '°';
-    readout.bl.textContent = Math.round(Math.max(cE, cW) * 100) + '%';
-  }
-  drawSky(motion ? 0.08 : 0.3);
+  drawSky(motion ? 0.06 : 0.28);
 
   /* ---------- Scroll-linked work, one rAF per frame ---------- */
   const timelines = [...document.querySelectorAll('[data-timeline]')];
