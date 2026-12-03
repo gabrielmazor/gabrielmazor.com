@@ -97,9 +97,9 @@ export function cameraAt(T) {
   if (T < 0.05) {
     phi = ps; r = c.rWide; h = c.hWide; target = c.tWide; k = 0;
   } else if (T < 0.4) {
-    // logarithmic spiral in: three quarters of a turn, east -> south -> west, following the sun
+    // logarithmic spiral in, closing on the window
     const s = smoother(seg(T, 0.05, 0.4));
-    phi = lerp(ps - 360, pc, s); // nearly a full circle: north, east, south, round to the west
+    phi = lerp(ps, pc, s); // a short arc: the sunrise view and the window are both on the west side
     r = c.rWide * Math.pow(c.rClose / c.rWide, Math.pow(s, 1.5)); // the circle tightens late
     k = smoother(seg(T, 0.06, 0.33)); // rise ahead of the zoom, so we never look up at the window
     h = lerp(c.hWide, c.hClose, k);
@@ -111,7 +111,7 @@ export function cameraAt(T) {
     r = c.rClose - 1.2 * wave(s);
     h = c.hClose + 0.3 * wave(s); target = c.tClose; k = 1;
   } else if (T < 0.96) {
-    // spiral back out: the rest of the turn, home to the start
+    // spiral back out to the opening shot
     const s = smoother(seg(T, 0.68, 0.96));
     phi = lerp(pc, ps, s);
     r = c.rClose * Math.pow(c.rWide / c.rClose, Math.pow(s, 0.67));
