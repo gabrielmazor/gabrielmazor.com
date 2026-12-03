@@ -472,11 +472,13 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .footer { border-top: 1px solid var(--line); overflow: hidden; }
 .footer__logo {
   padding-top: clamp(48px, 7vw, 88px);
-  font: 600 clamp(56px, 15.5vw, 210px)/0.9 var(--sans); letter-spacing: -0.06em; white-space: nowrap;
-  color: transparent; -webkit-text-stroke: 1.2px rgba(242, 238, 230, 0.3);
+  font: 600 clamp(54px, 15vw, 206px)/0.9 var(--sans); letter-spacing: -0.035em; white-space: nowrap;
+  /* outline only on the outside: a double-width stroke painted under a fill in the page colour,
+     so the font's overlapping inner contours (the e's bar, joins) stay hidden */
+  color: var(--bg); -webkit-text-stroke: 2.4px rgba(242, 238, 230, 0.3); paint-order: stroke fill;
   user-select: none;
 }
-.footer__logo em { margin-left: 0.12em; font-size: 1.12em; letter-spacing: -0.02em; -webkit-text-stroke: 0; color: rgba(198, 243, 109, 0.85); }
+.footer__logo em { margin-left: 0.1em; padding-right: 0.14em; font-size: 1.12em; letter-spacing: -0.02em; -webkit-text-stroke: 0; color: rgba(198, 243, 109, 0.85); }
 .footer__inner { display: flex; justify-content: space-between; gap: 16px; padding-block: 28px; color: var(--dim); font-size: 14px; }
 .footer a { transition: color var(--t-hover) ease; }
 @media (hover: hover) { .footer a:hover { color: var(--text); } }
